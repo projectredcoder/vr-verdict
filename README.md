@@ -21,8 +21,8 @@ Dit stappenplan zet de site op een computer die nog niets heeft. Getest op **Win
 | --- | --- |
 | Windows 10/11 met virtualisatie aan in het BIOS | — |
 | ± 3 GB vrije schijfruimte, poort **8080** vrij | — |
-| **Back-upbestanden** `db.sql`, `wp-files.tar.gz`, `SHA256SUMS.csv` (alleen voor stap 6) | map `AppDev-backups/<datum>` in de OneDrive van de beheerder |
-| **Aanmeldgegevens** voor WordPress (alleen voor stap 6) | de beheerder; ze staan in de back-up, niet in Git |
+| **Back-upbestanden** `db.sql`, `wp-files.tar.gz`, `SHA256SUMS.csv` (alleen voor stap 6) | staan in deze repository, in `backup/2026-12-07/` |
+| **Aanmeldgegevens** voor WordPress (alleen voor stap 6) | het testwachtwoord van het vak; vraag het aan de docent of de beheerder |
 
 ### Stap 1 — Docker Desktop installeren
 ```powershell
@@ -79,13 +79,12 @@ Open `http://localhost:8080`. Je krijgt de **installatiewizard** van WordPress: 
 ### Stap 6 — De echte inhoud terugzetten uit de back-up
 Doe dit op een **nieuwe, lege** installatie, dus vóór je stap 5A uitvoert. Heb je 5A al gedaan, begin dan opnieuw met `docker compose down -v`. Dat wist de lege volumes.
 
-**6.1 — Back-up ophalen en controleren**
-Zet de drie back-upbestanden in een map `backup` in de projectmap (die map staat in `.gitignore`):
+**6.1 — Back-up controleren**
+De back-up staat in de repository, in `backup\2026-12-07\`. Controleer eerst of de bestanden onbeschadigd zijn:
 ```powershell
-mkdir backup
-# kopieer db.sql, wp-files.tar.gz en SHA256SUMS.csv naar .\backup\
-foreach ($e in Import-Csv ".\backup\SHA256SUMS.csv") {
-  $h = (Get-FileHash ".\backup\$($e.File)" -Algorithm SHA256).Hash
+$bk = ".\backup\2026-12-07"
+foreach ($e in Import-Csv "$bk\SHA256SUMS.csv") {
+  $h = (Get-FileHash "$bk\$($e.File)" -Algorithm SHA256).Hash
   "$($e.File): " + $(if ($h -eq $e.Hash) {'OK'} else {'AFWIJKING'})
 }
 ```
@@ -94,7 +93,7 @@ Je verwacht `db.sql: OK` en `wp-files.tar.gz: OK`. Bij **AFWIJKING** ga je niet 
 **6.2 — Volumes aanmaken en de bestanden terugzetten**
 ```powershell
 docker compose create
-docker compose run --rm --no-deps --entrypoint tar -v "${PWD}\backup:/backup:ro" wordpress xzf /backup/wp-files.tar.gz -C /var/www/html
+docker compose run --rm --no-deps --entrypoint tar -v "${PWD}\backup\2026-12-07:/backup:ro" wordpress xzf /backup/wp-files.tar.gz -C /var/www/html
 ```
 Dit pakt de uploads, het thema, de plugins en `wp-config.php` uit in het volume van de service `wordpress`.
 
@@ -102,7 +101,7 @@ Dit pakt de uploads, het thema, de plugins en `wp-config.php` uit in het volume 
 ```powershell
 docker compose up -d db
 Start-Sleep -Seconds 20
-docker compose cp .\backup\db.sql db:/tmp/db.sql
+docker compose cp .\backup\2026-12-07\db.sql db:/tmp/db.sql
 docker compose exec -T db sh -c 'mariadb -u root -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE" < /tmp/db.sql'
 ```
 Geeft het laatste commando *Can't connect*, dan was MariaDB nog niet klaar: wacht nog 10 seconden en herhaal het.
@@ -184,7 +183,7 @@ Get-FileHash "$bk\db.sql", "$bk\wp-files.tar.gz" -Algorithm SHA256 |
 ```
 Kopieer de map daarna naar `OneDrive - Hogeschool VIVES\AppDev-backups\` en controleer daar de checksums opnieuw.
 
-Back-ups bevatten persoonsgegevens (e-mailadressen, wachtwoord-hashes) en de geheime sleutels uit `wp-config.php`. Ze horen **nooit** in Git.
+Back-ups bevatten e-mailadressen, wachtwoord-hashes en de geheime sleutels uit `wp-config.php`. Deze repository bevat op vraag van de docent een back-up van de **testomgeving**: alle accounts gebruiken een testwachtwoord en fictieve e-mailadressen. Bij een echte site horen back-ups **nooit** in Git. De ingevulde `.env` staat ook hier niet in de repository.
 
 ## Herstel naast de bestaande site
 Om een back-up te testen **zonder** de draaiende site te raken, gebruik je een apart project met een eigen naam, poort en volumes: `name: vrverdict-herstel`, poort `8081:80`, en `db.sql` als read-only bind mount in `/docker-entrypoint-initdb.d/`. Omdat de inhoud links naar `localhost:8080` bevat, vervang je die daarna door `localhost:8081` (zelfde lengte, dus veilig). Volledige procedure: [`labo-5.md`](labo-5.md), stap 6 tot 8.

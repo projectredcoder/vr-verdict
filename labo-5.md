@@ -36,7 +36,7 @@ Scenario: de oorspronkelijke installatie gaat verloren. We moeten één actuele 
 | Onderdeel | Oorspronkelijke locatie | Kopie of versie in de herstelset | Afgeschermd? |
 | --- | --- | --- | --- |
 | **Inhoud**: games, reviews, pagina's, reacties, gebruikers, menu's, instellingen, Extra CSS, Pods-configuratie en Pods Template | MariaDB-database `wordpress` in het volume **`wordpressproject_db_data`** (`/var/lib/mysql`) | `db.sql` (via `mariadb-dump`) | **Ja**: bevat e-mailadressen en wachtwoord-hashes van gebruikers en e-mailadressen van reageerders |
-| **Bestanden**: uploads (`wp-content/uploads`), thema (Twenty Twenty), plugin (Pods), WordPress-kern, `wp-config.php` | volume **`wordpressproject_wp_data`** (`/var/www/html`) | `wp-files.tar.gz` | **Ja**: `wp-config.php` bevat de geheime sleutels (salts) van de site |
+| **Bestanden**: uploads (`wp-content/uploads`), thema (Twenty Twenty), plugin (Pods), WordPress-kern, `wp-config.php` | volume **`wordpressproject_wp_data`** (`/var/www/html`) | `wp-files.tar.gz` | **Ja**: `wp-config.php` bevat de geheime sleutels (salts) van de site. Voor deze testomgeving aanvaardbaar in de repository, zie hieronder. |
 | **Eigen code / configuratie**: `docker-compose.yaml`, `.gitignore`, `.env.example` | projectmap `...\OneDrive\Documenten\AppDev\wordpressProject`, gepusht naar GitHub: `https://github.com/projectredcoder/vr-verdict` | Git-commit **`4198b4b`** (`4198b4b5312a39bf67d2edb00c3f271b52a768da`) | Nee, er staan geen geheimen in |
 | **Geheimen**: ingevulde `.env` (databasewachtwoorden) | projectmap (niet in Git) | **niet** in de herstelset; apart bewaard [INVULLEN: bv. wachtwoordbeheerder] | **Ja** |
 | **Docker-images** | Docker Hub | `wordpress:php8.3-apache` (image-ID `344ca7cf3566`), `mariadb:11.4` (image-ID `a8992b5e5404`) | Nee |
@@ -50,7 +50,9 @@ Scenario: de oorspronkelijke installatie gaat verloren. We moeten één actuele 
 
 **De herstelset bestaat uit:** `db.sql` + `wp-files.tar.gz` + `SHA256SUMS.csv` + Git-commit `4198b4b` + de image-tags hierboven + de waarden van `.env` (apart en afgeschermd).
 
-**Gegevens bewust buiten Git:** `.env`, `backup/`, `*.sql`, `*.tar.gz` (zie `.gitignore`). Controle: `git status` toonde `.env` niet, ook niet onder *Untracked files*.
+**Gegevens bewust buiten Git:** `.env` (zie `.gitignore`). Controle: `git status` toonde `.env` niet, ook niet onder *Untracked files*.
+
+**Aanpassing na het labo:** tijdens het labo stonden ook `backup/`, `*.sql` en `*.tar.gz` in `.gitignore`. Op vraag van de docent staat de back-up van 7 december 2026 nu wél in de (publieke) repository, in `backup/2026-12-07/`, zodat de docent de site kan herbouwen. Dat is aanvaardbaar omdat dit een **testomgeving** is: alle accounts gebruiken het testwachtwoord van het vak en **fictieve e-mailadressen** (`admin@admin.com`, `…@example.com`), en de site draait alleen lokaal. Bij een echte site met echte gebruikers zou een back-up **nooit** in een repository komen. De ingevulde `.env` blijft ook nu buiten Git.
 
 **Vaststelling:** de projectmap staat in OneDrive, dus de ingevulde `.env` wordt automatisch naar de (privé) OneDrive gesynchroniseerd. Daarom maakten we de back-up bewust **buiten** OneDrive (zie stap 2), zodat er niets ongecontroleerd naar de cloud gaat.
 
@@ -158,7 +160,7 @@ wp-files.tar.gz  57418245
 
 **Afscherming:**
 - De map staat in de **school-OneDrive** (Hogeschool VIVES) van de student. Ze is niet gedeeld, en alleen bereikbaar na aanmelding met het schoolaccount. Let op: de **projectmap** staat in een **andere**, persoonlijke OneDrive (`C:\Users\proje\OneDrive`), dus back-up en project staan niet in dezelfde opslag.
-- De back-up staat **niet in Git** (`.gitignore`).
+- Tijdens het labo stond de back-up **niet in Git** (`.gitignore`). Na het labo is ze op vraag van de docent toegevoegd aan de repository (zie de opmerking bij de opslagkaart).
 - De ingevulde `.env` zit **niet** in de back-upmap. De wachtwoorden worden apart bewaard [INVULLEN: bv. in een wachtwoordbeheerder].
 
 ### Stap 5 — Integriteitscontrole op de kopie
