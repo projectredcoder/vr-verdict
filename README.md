@@ -6,7 +6,7 @@
 | --- | --- |
 | **Site** | `http://localhost:8080`, op een ander toestel in hetzelfde netwerk via `http://<IP-adres-computer>:8080` |
 | **Beheer** | `http://localhost:8080/wp-admin` |
-| **Repository** | https://github.com/projectredcoder/vr-verdict (privé; vraag toegang aan de beheerder) |
+| **Repository** | https://github.com/projectredcoder/vr-verdict (publiek) |
 | **Belangrijkste bezoekersroute** | Home → *Vind een game* → kies je headset → open een game |
 
 ---
@@ -21,7 +21,6 @@ Dit stappenplan zet de site op een computer die nog niets heeft. Getest op **Win
 | --- | --- |
 | Windows 10/11 met virtualisatie aan in het BIOS | — |
 | ± 3 GB vrije schijfruimte, poort **8080** vrij | — |
-| **Toegang tot deze repository** | de beheerder voegt je toe als *collaborator* |
 | **Back-upbestanden** `db.sql`, `wp-files.tar.gz`, `SHA256SUMS.csv` (alleen voor stap 6) | map `AppDev-backups/<datum>` in de OneDrive van de beheerder |
 | **Aanmeldgegevens** voor WordPress (alleen voor stap 6) | de beheerder; ze staan in de back-up, niet in Git |
 
@@ -50,7 +49,7 @@ mkdir C:\projecten; cd C:\projecten
 git clone https://github.com/projectredcoder/vr-verdict.git
 cd vr-verdict
 ```
-Git vraagt de eerste keer om je aan te melden bij GitHub.
+De repository is publiek, dus je hoeft niet aangemeld te zijn om te clonen.
 
 ### Stap 4 — `.env` aanmaken
 ```powershell
